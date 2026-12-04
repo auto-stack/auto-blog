@@ -54,6 +54,7 @@ AUTO_BLOG_DATA=D:/tmp/blog-data auto run --server rust -F 17826 -B 17827 -d <rep
 python tests/dual/verify_dual.py --profile vue-dev-rust
 python tests/dual/verify_dual.py --profile vue-rust
 python tests/dual/verify_dual.py --profile native-vm-rust
+python tests/ace_acceptance.py -v   # ACE 验收（auto-os PLAN-064 / B-A19）
 ```
 
 原生profile需`AUTO_UI_TOOL_BIN`指向匹配工具；调度器使用隔离数据目录，只管理本次进程。旧VM后端可用于诊断，不替代Rust/原生验收。UI数据错误、空白outlet、pending或零场景不计成功。
