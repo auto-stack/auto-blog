@@ -66,7 +66,7 @@ fn write_confirmed_p(path str, content str) bool {
 /// 探针串的出现计数折叠（字节差 ÷ 探针字节长，商取整）。
 pub fn content_hash(body str) str {
     var h int = 17
-    let n int = body.length
+    let n int = body.byte_len()
     h = (h + n) * 31
     h = probe_fold(h, body, "\n")
     h = probe_fold(h, body, " ")
@@ -81,7 +81,7 @@ pub fn content_hash(body str) str {
 
 fn probe_fold(h int, body str, probe str) int {
     let removed str = body.replace(probe, "")
-    let cnt int = (body.length - removed.length) / probe.length
+    let cnt int = (body.byte_len() - removed.byte_len()) / probe.byte_len()
     return (h + cnt) * 31
 }
 

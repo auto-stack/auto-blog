@@ -118,9 +118,8 @@ class AutoBlogAceAcceptanceTests(unittest.TestCase):
         )
         self.assertIsNotNone(ev)
         combined = f"{res.stdout}\n{res.stderr}"
-        self.assertIn("REQ GET /api/user", combined)
-        self.assertIn("REQ GET /api/articles", combined)
-        self.assertIn("REQ GET /api/drafts", combined)
+        for path in ("/api/user", "/api/articles", "/api/drafts"):
+            self.assertIn(f"[ace-rust-backend] GET {path} 200", combined)
         msgs = dispatch_messages(ev, 0)
         self.assertIn("GoDemo", msgs)
         self.assertIn("GoAuthor", msgs)

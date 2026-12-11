@@ -21,7 +21,7 @@ store AuthStore {
             // `.me.token` 前先显式复位默认 User，不依赖生成器是否保留
             // 初始化器（owner 修复后此行仍无害）。
             .me = User { id: 0, email: "", username: "", bio: "", image: "", token: "" }
-            .me = current_user("Bearer " + .me.token).wait
+            .me = current_user("").wait
         }
         .Login(email str, password str) -> {
             .me = login(email, password).wait

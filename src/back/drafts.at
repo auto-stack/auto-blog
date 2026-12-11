@@ -634,7 +634,7 @@ fn migrate_key(p_author str, slug str) str {
         src = "_"
     }
     if src.find("::") >= 0 || slug.find("::") >= 0 {
-        return src.length.to_string() + "::" + src + "::" + slug
+        return src.byte_len().to_string() + "::" + src + "::" + slug
     }
     return src + "::" + slug
 }
@@ -804,14 +804,18 @@ fn skip_ws(s str, i int) int {
     return j
 }
 
+fn is_decimal_digit(c str) bool {
+    return c != "" && "0123456789".find(c) >= 0
+}
+
 /// 校验 JSON 字符串与转义（R-27）；start 指向开引号，返回闭引号后下标，非法 -1。
 fn scan_json_string(s str, start int) int {
     let n int = s.len()
     var j int = start + 1
     while j < n {
         let c str = s.slice(j, j + 1)
-        // A byte slice inside UTF-8 can be empty; only actual raw C0 bytes are invalid.
-        if c != "" && c < " " {
+        // A slice can be empty past the end; only actual raw C0 characters are invalid.
+        if c != "" && c.char_at(0) < 32 {
             return -1
         }
         if c == "\"" {
@@ -855,7 +859,7 @@ fn scan_json_number(s str, start int) int {
     var digits int = 0
     while j < n {
         let c str = s.slice(j, j + 1)
-        if c >= "0" && c <= "9" {
+        if is_decimal_digit(c) {
             digits = digits + 1
             j = j + 1
         } else {
@@ -873,7 +877,7 @@ fn scan_json_number(s str, start int) int {
         var fd int = 0
         while j < n {
             let c str = s.slice(j, j + 1)
-            if c >= "0" && c <= "9" {
+            if is_decimal_digit(c) {
                 fd = fd + 1
                 j = j + 1
             } else {
@@ -897,7 +901,7 @@ fn scan_json_number(s str, start int) int {
             var ed int = 0
             while j < n {
                 let c str = s.slice(j, j + 1)
-                if c >= "0" && c <= "9" {
+                if is_decimal_digit(c) {
                     ed = ed + 1
                     j = j + 1
                 } else {
@@ -969,7 +973,7 @@ fn json_array_valid(items str) bool {
                             }
                             expect = "after"
                         } else {
-                            if (c >= "0" && c <= "9") || c == "-" {
+                            if is_decimal_digit(c) || c == "-" {
                                 let e int = scan_json_number(s, i)
                                 if e < 0 {
                                     return false

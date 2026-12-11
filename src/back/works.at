@@ -316,7 +316,7 @@ pub fn json_field_int(src str, key str) int {
     }
     while j < n {
         let c str = src.slice(j, j + 1)
-        if c >= "0" && c <= "9" {
+        if c != "" && "0123456789".find(c) >= 0 {
             j = j + 1
         } else {
             return src.slice(start, j).to_int()
