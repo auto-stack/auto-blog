@@ -97,7 +97,7 @@ pub fn json_str(src str, key str) str {
     if end < 0 || end <= start {
         return ""
     }
-    return src.slice(start, end)
+    return src.sub(start, end)
 }
 
 /// Extract the bearer token from either the handler meta JSON
@@ -115,16 +115,15 @@ pub fn bearer_token(meta str) str {
         return ""
     }
     // Token ends at the closing quote (JSON form) or end of string (bare).
-    // .slice(start, end) is END-semantics in BOTH the VM shim and a2r
-    // (s[start..end]) — the one substring method unified across backends.
+    // Keep the byte offsets returned by find through the end-exclusive slice.
     let end int = meta.find("\"", start)
     if end < 0 {
-        return meta.slice(start, meta.len())
+        return meta.sub(start, meta.len())
     }
     if end <= start {
         return ""
     }
-    return meta.slice(start, end)
+    return meta.sub(start, end)
 }
 
 // --- Stage 1: auth ---

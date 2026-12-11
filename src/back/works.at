@@ -122,11 +122,11 @@ fn hex4_code(s str, p int) int {
     if p + 5 > s.len() {
         return -1
     }
-    let hex4 str = s.slice(p + 1, p + 5)
-    let h0 int = hex_val(hex4.slice(0, 1))
-    let h1 int = hex_val(hex4.slice(1, 2))
-    let h2 int = hex_val(hex4.slice(2, 3))
-    let h3 int = hex_val(hex4.slice(3, 4))
+    let hex4 str = s.sub(p + 1, p + 5)
+    let h0 int = hex_val(hex4.sub(0, 1))
+    let h1 int = hex_val(hex4.sub(1, 2))
+    let h2 int = hex_val(hex4.sub(2, 3))
+    let h3 int = hex_val(hex4.sub(3, 4))
     if h0 < 0 || h1 < 0 || h2 < 0 || h3 < 0 {
         return -1
     }
@@ -146,18 +146,18 @@ pub fn json_unescape(s str) str {
     var i int = 0
     let n int = s.len()
     while i < n {
-        let rest str = s.slice(i, n)
+        let rest str = s.sub(i, n)
         let bs int = rest.find("\\")
         if bs < 0 {
             out = out + rest
             return out
         }
-        out = out + rest.slice(0, bs)
+        out = out + rest.sub(0, bs)
         let pos int = i + bs
         if pos + 1 >= n {
             return out
         }
-        let d str = s.slice(pos + 1, pos + 2)
+        let d str = s.sub(pos + 1, pos + 2)
         if d == "n" {
             out = out + "\n"
             i = pos + 2
@@ -189,10 +189,10 @@ pub fn json_unescape(s str) str {
                                         // （pos 指向 '\'；第二段 '\' 在 pos+6、'u' 在 pos+7）
                                         var paired bool = false
                                         if pos + 12 <= n {
-                                            if s.slice(pos + 6, pos + 8) == "\\u" {
+                                            if s.sub(pos + 6, pos + 8) == "\\u" {
                                                 let lo int = hex4_code(s, pos + 7)
                                                 if lo >= 56320 && lo <= 57343 {
-                                                    let wrapped str = "\"\\u" + s.slice(pos + 2, pos + 6) + "\\u" + s.slice(pos + 8, pos + 12) + "\""
+                                                    let wrapped str = "\"\\u" + s.sub(pos + 2, pos + 6) + "\\u" + s.sub(pos + 8, pos + 12) + "\""
                                                     out = out + json.parse(wrapped).to_string()
                                                     i = pos + 12
                                                     paired = true
@@ -209,7 +209,7 @@ pub fn json_unescape(s str) str {
                                             out = out + ufffd()
                                             i = pos + 6
                                         } else {
-                                            let wrapped str = "\"\\u" + s.slice(pos + 2, pos + 6) + "\""
+                                            let wrapped str = "\"\\u" + s.sub(pos + 2, pos + 6) + "\""
                                             out = out + json.parse(wrapped).to_string()
                                             i = pos + 6
                                         }
@@ -232,6 +232,7 @@ pub fn json_unescape(s str) str {
     return out
 }
 
+// JSON 扫描沿用 find 和 len 的字节偏移，通过 sub 提取对应范围。
 /// 从 JSON 对象串提取字符串字段（允许冒号前后空白；兼容 pretty）。
 pub fn json_field_str(src str, key str) str {
     // 支持 "key" : "value"（冒号前后空白）
@@ -243,37 +244,37 @@ pub fn json_field_str(src str, key str) str {
     var j int = i + key_tok.len()
     let n int = src.len()
     while j < n {
-        let c str = src.slice(j, j + 1)
+        let c str = src.sub(j, j + 1)
         if c == " " || c == "\t" || c == "\n" || c == "\r" {
             j = j + 1
         } else {
             break
         }
     }
-    if j >= n || src.slice(j, j + 1) != ":" {
+    if j >= n || src.sub(j, j + 1) != ":" {
         return ""
     }
     j = j + 1
     while j < n {
-        let c str = src.slice(j, j + 1)
+        let c str = src.sub(j, j + 1)
         if c == " " || c == "\t" || c == "\n" || c == "\r" {
             j = j + 1
         } else {
             break
         }
     }
-    if j >= n || src.slice(j, j + 1) != "\"" {
+    if j >= n || src.sub(j, j + 1) != "\"" {
         return ""
     }
     j = j + 1
     let start int = j
     while j < n {
-        let c str = src.slice(j, j + 1)
+        let c str = src.sub(j, j + 1)
         if c == "\\" {
             j = j + 2
         } else {
             if c == "\"" {
-                return json_unescape(src.slice(start, j))
+                return json_unescape(src.sub(start, j))
             } else {
                 j = j + 1
             }
@@ -291,19 +292,19 @@ pub fn json_field_int(src str, key str) int {
     var j int = i + key_tok.len()
     let n int = src.len()
     while j < n {
-        let c str = src.slice(j, j + 1)
+        let c str = src.sub(j, j + 1)
         if c == " " || c == "\t" || c == "\n" || c == "\r" {
             j = j + 1
         } else {
             break
         }
     }
-    if j >= n || src.slice(j, j + 1) != ":" {
+    if j >= n || src.sub(j, j + 1) != ":" {
         return 0
     }
     j = j + 1
     while j < n {
-        let c str = src.slice(j, j + 1)
+        let c str = src.sub(j, j + 1)
         if c == " " || c == "\t" || c == "\n" || c == "\r" {
             j = j + 1
         } else {
@@ -311,18 +312,18 @@ pub fn json_field_int(src str, key str) int {
         }
     }
     let start int = j
-    if j < n && src.slice(j, j + 1) == "-" {
+    if j < n && src.sub(j, j + 1) == "-" {
         j = j + 1
     }
     while j < n {
-        let c str = src.slice(j, j + 1)
+        let c str = src.sub(j, j + 1)
         if c != "" && "0123456789".find(c) >= 0 {
             j = j + 1
         } else {
-            return src.slice(start, j).to_int()
+            return src.sub(start, j).to_int()
         }
     }
-    return src.slice(start, j).to_int()
+    return src.sub(start, j).to_int()
 }
 
 pub fn work_to_meta_json(w Work) str {
@@ -388,7 +389,7 @@ pub fn join_path(a str, b str) str {
         return a
     }
     let al int = a.len()
-    let last str = a.slice(al - 1, al)
+    let last str = a.sub(al - 1, al)
     if last == "/" || last == "\\" {
         return a + b
     }
